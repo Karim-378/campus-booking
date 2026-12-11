@@ -1,0 +1,57 @@
+name: CI/CD
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  test-server:
+    runs-on: ubuntu-latest
+    services:
+      mongo:
+        image: mongo:7
+        ports: ['27017:27017']
+    env:
+      TEST_MONGODB_URI: mongodb://127.0.0.1:27017/campus_test
+      JWT_ACCESS_SECRET: ci_access
+      JWT_REFRESH_SECRET: ci_refresh
+    defaults:
+      run:
+        working-directory: server
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 20 }
+      - run: npm install
+      - run: npm test
+
+  test-client:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: client
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 20 }
+      - run: npm install
+      - run: npm test
+      - run: npm run build
+
+  # Deploy only after tests pass, only on pushes to main.
+  # Create "Deploy Hook" URLs in Render (backend) and Vercel (frontend), then
+  # add them as GitHub repository secrets: RENDER_DEPLOY_HOOK_URL, VERCEL_DEPLOY_HOOK_URL, BACKEND_URL
+  deploy:
+    needs: [test-server, test-client]
+    if: github.ref == 'refs/heads/main' && github.event_name == 'push'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Deploy backend (Render)
+        run: curl -fsS -X POST "${{ secrets.RENDER_DEPLOY_HOOK_URL }}"
+      - name: Deploy frontend (Vercel)
+        run: curl -fsS -X POST "${{ secrets.VERCEL_DEPLOY_HOOK_URL }}"
+      - name: Smoke test health endpoint
+        run: |
+          sleep 90
+          curl -fsS "${{ secrets.BACKEND_URL }}/api/health"

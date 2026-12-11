@@ -1,0 +1,22 @@
+# Render Blueprint: backend web service (Node) - frontend is deployed on Vercel/Netlify.
+# Database: create a free MongoDB Atlas cluster and paste its connection string as MONGODB_URI.
+services:
+  - type: web
+    name: campus-booking-api
+    runtime: node
+    rootDir: server
+    buildCommand: npm install
+    startCommand: npm start
+    healthCheckPath: /api/health
+    autoDeploy: true
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: MONGODB_URI
+        sync: false   # mongodb+srv://USER:PASS@cluster0.xxxxx.mongodb.net/campus_booking
+      - key: JWT_ACCESS_SECRET
+        generateValue: true
+      - key: JWT_REFRESH_SECRET
+        generateValue: true
+      - key: CLIENT_ORIGIN
+        sync: false   # e.g. https://your-app.vercel.app

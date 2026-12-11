@@ -1,0 +1,38 @@
+openapi: 3.0.3
+info:
+  title: Campus Resource Booking API
+  version: 1.0.0
+servers:
+  - url: http://localhost:4000/api/v1
+components:
+  securitySchemes:
+    bearer: { type: http, scheme: bearer, bearerFormat: JWT }
+security: [{ bearer: [] }]
+paths:
+  /auth/register: { post: { summary: Register a student, security: [], responses: { '201': { description: Created }, '409': { description: Email exists }, '422': { description: Validation } } } }
+  /auth/login: { post: { summary: Login, security: [], responses: { '200': { description: Tokens }, '401': { description: Invalid } } } }
+  /auth/refresh: { post: { summary: Rotate refresh token, security: [], responses: { '200': { description: New tokens }, '401': { description: Invalid } } } }
+  /auth/logout: { post: { summary: Revoke refresh token, responses: { '200': { description: OK } } } }
+  /auth/me: { get: { summary: Current user, responses: { '200': { description: User } } } }
+  /resources:
+    get: { summary: "List resources (pagination + filters: search,type,minCapacity,start,end,page,limit)", responses: { '200': { description: Page } } }
+    post: { summary: "Create resource (admin, multipart with image)", responses: { '201': { description: Created }, '403': { description: Forbidden } } }
+  /resources/meta: { get: { summary: Types, amenities, departments, responses: { '200': { description: OK } } } }
+  /resources/{id}:
+    get: { summary: Resource detail, responses: { '200': { description: OK }, '404': { description: Not found } } }
+    put: { summary: Update (admin), responses: { '200': { description: OK } } }
+    delete: { summary: Deactivate (admin), responses: { '204': { description: No content } } }
+  /resources/{id}/bookings: { get: { summary: Bookings in range (calendar), responses: { '200': { description: OK } } } }
+  /bookings:
+    get: { summary: All bookings (staff/admin) with filters, responses: { '200': { description: Page } } }
+    post: { summary: Create booking request, responses: { '201': { description: Created }, '409': { description: Overlap } } }
+  /bookings/mine: { get: { summary: My bookings, responses: { '200': { description: Page } } } }
+  /bookings/{id}/review: { patch: { summary: Approve or reject (staff/admin), responses: { '200': { description: OK }, '409': { description: Not pending } } } }
+  /bookings/{id}/cancel: { patch: { summary: Cancel (owner or staff/admin), responses: { '200': { description: OK } } } }
+  /users:
+    get: { summary: List users (admin), responses: { '200': { description: Page } } }
+    post: { summary: Create user with role (admin), responses: { '201': { description: Created } } }
+  /users/{id}: { patch: { summary: Change role / active (admin), responses: { '200': { description: OK } } } }
+  /notifications: { get: { summary: My notifications, responses: { '200': { description: OK } } } }
+  /notifications/read-all: { patch: { summary: Mark all read, responses: { '200': { description: OK } } } }
+  /dashboard/stats: { get: { summary: Aggregated metrics (staff/admin), responses: { '200': { description: OK } } } }
