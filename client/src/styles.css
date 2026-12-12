@@ -33,7 +33,7 @@ a { color: #9aa6ff; }
 .brand { font-weight: 700; }
 .nav { display: flex; gap: .25rem; flex: 1; flex-wrap: wrap; }
 .nav-link { color: var(--text); text-decoration: none; padding: .45rem .8rem; border-radius: 8px; }
-.nav-link:hover { background: var(--panel-2); }
+.btn.menu-btn { display: none; }
 .nav-link.active { background: var(--primary); color: var(--primary-text); font-weight: 600; }
 .menu-btn { display: none; }
 .userbox { display: flex; align-items: center; gap: .6rem; }
@@ -59,7 +59,7 @@ fieldset { border: 1px solid var(--border); border-radius: 8px; }
 
 .alert { background: #3a1620; border: 1px solid var(--danger); color: #ffd0d0; padding: .6rem .8rem; border-radius: 8px; }
 .success { background: #12301f; border: 1px solid var(--ok); color: #c4f5d4; padding: .6rem .8rem; border-radius: 8px; }
-.field-error { color: #ff9b9b; font-size: .8rem; }
+.card.filters, .filters { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: .75rem; align-items: end; }
 
 .filters { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: .75rem; align-items: end; }
 .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 1rem; }
